@@ -5,5 +5,5 @@ import org.springframework.data.repository.reactive.ReactiveCrudRepository;
 import reactor.core.publisher.Flux;
 
 public interface MySqlBootcampPersonRepository extends ReactiveCrudRepository<BootcampPersonEntity, Long> {
-    Flux<Long> findByPersonId(Long personId);
+    Flux<BootcampPersonEntity> findByPersonId(Long personId);
 }

@@ -6,6 +6,7 @@ import com.onclass.ms_person.domain.model.Bootcamp;
 import com.onclass.ms_person.domain.model.Person;
 import com.onclass.ms_person.domain.repository.BootcampRepository;
 import com.onclass.ms_person.domain.repository.PersonRepository;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDate;
@@ -64,6 +65,13 @@ public class EnrollPersonWithBootcampsUseCase {
 
     private Mono<Void> hasNoDateOverlap(List<Long> bootcampIds) {
         return bootcampRepository.findBootcampsByIds(bootcampIds)
+            .collectList()
+            .flatMapMany(bootcamps -> {
+                if (bootcamps.size() != bootcampIds.size()) {
+                    return Flux.error(new BusinessException(ErrorCode.BOOTCAMP_NOT_FOUND));
+                }
+                return Flux.fromIterable(bootcamps);
+            })
             .sort(Comparator.comparing(Bootcamp::getLaunchDate))
             .buffer(2, 1)
             .flatMap(pair -> {

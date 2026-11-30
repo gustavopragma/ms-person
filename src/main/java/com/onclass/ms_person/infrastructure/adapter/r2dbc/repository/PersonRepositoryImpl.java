@@ -35,7 +35,8 @@ public class PersonRepositoryImpl implements PersonRepository {
 
     @Override
     public Flux<Long> findBootcampIdsByPersonId(Long personId) {
-        return mySqlBootcampPersonRepository.findByPersonId(personId);
+        return mySqlBootcampPersonRepository.findByPersonId(personId)
+            .map(BootcampPersonEntity::getBootcampId);
     }
 
     @Override
