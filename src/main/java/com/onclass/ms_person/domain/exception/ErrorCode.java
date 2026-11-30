@@ -5,7 +5,8 @@ public enum ErrorCode {
     VALIDATION_ERROR("SE_002", "Validation error"),
     MAX_BOOTCAMPS_EXCEEDED("SE003", "Number of bootcamps is grater than 5"),
     DUPLICATE_BOOTCAMPS("SE004", "Bootcamps ids are duplicated"),
-    BOOTCAMP_DATES_OVERLAP("SE005", "Bootcamps date are overlap");
+    BOOTCAMP_DATES_OVERLAP("SE005", "Bootcamps date are overlap"),
+    BOOTCAMP_SERVICE_UNAVAILABLE("SE006", "Bootcamp service is currently unavailable");
 
     private final String code;
     private final String message;
