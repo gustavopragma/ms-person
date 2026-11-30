@@ -33,21 +33,21 @@ public class EnrollPersonWithBootcampsUseCase {
 
         return getOrCreatePerson(person)
             .flatMap(savedPerson -> validateRules(savedPerson, bootcampIds)
-                .then(personRepository.enrollPersonWithBootcamps(savedPerson.getId(), bootcampIds))
+                .then(Mono.defer(() -> personRepository.enrollPersonWithBootcamps(savedPerson.getId(), bootcampIds)))
                 .thenReturn(savedPerson)
             );
     }
 
     private Mono<Person> getOrCreatePerson(Person person) {
         return personRepository.findByEmail(person.getEmail())
-            .switchIfEmpty(personRepository.save(person));
+            .switchIfEmpty(Mono.defer(() -> personRepository.save(person)));
     }
 
     private Mono<Void> validateRules(Person person, List<Long> newBootcampIds) {
         return personRepository.findBootcampIdsByPersonId(person.getId())
             .collectList()
             .flatMap(currentBootcampIds -> {
-                Boolean alreadyEnrolled = newBootcampIds.stream().anyMatch(currentBootcampIds::contains);
+                boolean alreadyEnrolled = newBootcampIds.stream().anyMatch(currentBootcampIds::contains);
                 if (alreadyEnrolled) {
                     return Mono.error(new BusinessException(ErrorCode.DUPLICATE_BOOTCAMPS));
                 }

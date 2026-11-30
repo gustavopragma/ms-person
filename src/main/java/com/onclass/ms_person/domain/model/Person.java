@@ -1,7 +1,5 @@
 package com.onclass.ms_person.domain.model;
 
-import java.util.List;
-
 public class Person {
     private Long id;
     private String name;
@@ -10,7 +8,7 @@ public class Person {
 
     public Person() {}
 
-    public Person(Long id, String name, String email, Integer age, List<Long> bootcampIds) {
+    public Person(Long id, String name, String email, Integer age) {
         this.id = id;
         this.name = name;
         this.email = email;
