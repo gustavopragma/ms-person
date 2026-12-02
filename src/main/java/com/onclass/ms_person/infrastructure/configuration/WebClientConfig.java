@@ -9,8 +9,17 @@ import org.springframework.web.reactive.function.client.WebClient;
 public class WebClientConfig {
 
     @Bean
-    public WebClient technologyWebClient(
+    public WebClient bootcampWebClient(
         @Value("${external.ms-bootcamp.base-url}") String baseUrl
+    ) {
+        return WebClient.builder()
+            .baseUrl(baseUrl)
+            .build();
+    }
+
+    @Bean
+    public WebClient reportWebClient(
+        @Value("${external.ms-report.base-url}") String baseUrl
     ) {
         return WebClient.builder()
             .baseUrl(baseUrl)

@@ -23,14 +23,14 @@ public class BootcampRepositoryImpl implements BootcampRepository {
 
     private static final String GET_BOOTCAMP_BY_IDS = "/api/v1/bootcamps/by-ids";
 
-    private final WebClient webClient;
+    private final WebClient bootcampWebClient;
     private final BootcampResponseDtoMapper bootcampResponseDtoMapper;
 
     @Override
     public Flux<Bootcamp> findBootcampsByIds(List<Long> bootcampIds) {
         BootcampRequestDto bootcampRequestDto = new BootcampRequestDto(bootcampIds);
 
-        return webClient.post()
+        return bootcampWebClient.post()
             .uri(GET_BOOTCAMP_BY_IDS)
             .bodyValue(bootcampRequestDto)
             .retrieve()

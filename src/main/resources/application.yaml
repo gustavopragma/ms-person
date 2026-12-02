@@ -14,3 +14,5 @@ spring:
 external:
   ms-bootcamp:
     base-url: http://localhost:8083
+  ms-report:
+    base-url: http://localhost:8085

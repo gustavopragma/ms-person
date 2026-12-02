@@ -42,7 +42,11 @@ public class PersonRouter {
                         content = @Content(schema = @Schema(implementation = Person.class))),
                     @ApiResponse(responseCode = "400", description = "Validation or business rule violation",
                         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "404", description = "Not found",
+                        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
                     @ApiResponse(responseCode = "500", description = "Internal server error",
+                        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "503", description = "Service Unavailable",
                         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
                 }
             )
