@@ -5,6 +5,7 @@ import com.onclass.ms_person.domain.exception.ErrorCode;
 import com.onclass.ms_person.domain.model.Bootcamp;
 import com.onclass.ms_person.domain.model.Person;
 import com.onclass.ms_person.domain.repository.BootcampRepository;
+import com.onclass.ms_person.domain.repository.EnrollmentReportNotification;
 import com.onclass.ms_person.domain.repository.PersonRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,6 +31,9 @@ public class EnrollPersonWithBootcampsUseCaseTest {
     @Mock
     private BootcampRepository bootcampRepository;
 
+    @Mock
+    private EnrollmentReportNotification enrollmentReportNotification;
+
     @InjectMocks
     private EnrollPersonWithBootcampsUseCase enrollPersonWithBootcampsUseCase;
 
@@ -44,7 +48,7 @@ public class EnrollPersonWithBootcampsUseCaseTest {
 
     @Test
     void enrollPersonSuccessCreatingNewPerson() {
-        List<Long>  bootcampIds = List.of(10L, 20L);
+        List<Long> bootcampIds = List.of(10L, 20L);
         Bootcamp b1 = new Bootcamp(10L, "Java WebFlux", LocalDate.of(2026, 3, 1), 30);
         Bootcamp b2 = new Bootcamp(20L, "Cloud AWS", LocalDate.of(2026, 4, 1), 30);
 
@@ -53,6 +57,7 @@ public class EnrollPersonWithBootcampsUseCaseTest {
         when(personRepository.findBootcampIdsByPersonId(1L)).thenReturn(Flux.empty());
         when(bootcampRepository.findBootcampsByIds(bootcampIds)).thenReturn(Flux.just(b2, b1));
         when(personRepository.enrollPersonWithBootcamps(1L, bootcampIds)).thenReturn(Mono.empty());
+        when(enrollmentReportNotification.notifyPersonEnrolled(savedPerson, bootcampIds)).thenReturn(Mono.empty());
 
         StepVerifier.create(enrollPersonWithBootcampsUseCase.enroll(createPerson, bootcampIds))
             .expectNext(savedPerson)
@@ -72,6 +77,7 @@ public class EnrollPersonWithBootcampsUseCaseTest {
         when(personRepository.findBootcampIdsByPersonId(1L)).thenReturn(Flux.just(10L));
         when(bootcampRepository.findBootcampsByIds(List.of(10L, 20L))).thenReturn(Flux.just(existingBootcamp, newBootcamp));
         when(personRepository.enrollPersonWithBootcamps(1L, newBootcampIds)).thenReturn(Mono.empty());
+        when(enrollmentReportNotification.notifyPersonEnrolled(savedPerson, newBootcampIds)).thenReturn(Mono.empty());
 
         StepVerifier.create(enrollPersonWithBootcampsUseCase.enroll(createPerson, newBootcampIds))
             .expectNext(savedPerson)
@@ -87,7 +93,7 @@ public class EnrollPersonWithBootcampsUseCaseTest {
 
         StepVerifier.create(enrollPersonWithBootcampsUseCase.enroll(createPerson, duplicateIds))
             .expectErrorMatches(throwable -> throwable instanceof BusinessException ex
-                && ex.getCode().equals(ErrorCode.DUPLICATE_BOOTCAMPS.getCode()))
+                && ex.getErrorCode().equals(ErrorCode.DUPLICATE_BOOTCAMPS))
             .verify();
 
         verifyNoInteractions(personRepository, bootcampRepository);
@@ -102,7 +108,7 @@ public class EnrollPersonWithBootcampsUseCaseTest {
 
         StepVerifier.create(enrollPersonWithBootcampsUseCase.enroll(createPerson, newBootcampIds))
             .expectErrorMatches(throwable -> throwable instanceof BusinessException ex
-                && ex.getCode().equals(ErrorCode.DUPLICATE_BOOTCAMPS.getCode()))
+                && ex.getErrorCode().equals(ErrorCode.DUPLICATE_BOOTCAMPS))
             .verify();
 
         verify(bootcampRepository, never()).findBootcampsByIds(anyList());
@@ -118,7 +124,7 @@ public class EnrollPersonWithBootcampsUseCaseTest {
 
         StepVerifier.create(enrollPersonWithBootcampsUseCase.enroll(createPerson, newBootcampIds))
             .expectErrorMatches(throwable -> throwable instanceof BusinessException ex
-                && ex.getCode().equals(ErrorCode.MAX_BOOTCAMPS_EXCEEDED.getCode()))
+                && ex.getErrorCode().equals(ErrorCode.MAX_BOOTCAMPS_EXCEEDED))
             .verify();
 
         verify(bootcampRepository, never()).findBootcampsByIds(anyList());
@@ -137,7 +143,7 @@ public class EnrollPersonWithBootcampsUseCaseTest {
 
         StepVerifier.create(enrollPersonWithBootcampsUseCase.enroll(createPerson, bootcampIds))
             .expectErrorMatches(throwable -> throwable instanceof BusinessException ex
-                && ex.getCode().equals(ErrorCode.BOOTCAMP_DATES_OVERLAP.getCode()))
+                && ex.getErrorCode().equals(ErrorCode.BOOTCAMP_DATES_OVERLAP))
             .verify();
 
         verify(personRepository, never()).enrollPersonWithBootcamps(anyLong(), anyList());

@@ -5,6 +5,7 @@ import com.onclass.ms_person.domain.exception.ErrorCode;
 import com.onclass.ms_person.domain.model.Bootcamp;
 import com.onclass.ms_person.domain.model.Person;
 import com.onclass.ms_person.domain.repository.BootcampRepository;
+import com.onclass.ms_person.domain.repository.EnrollmentReportNotification;
 import com.onclass.ms_person.domain.repository.PersonRepository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -17,13 +18,16 @@ public class EnrollPersonWithBootcampsUseCase {
 
     private final PersonRepository personRepository;
     private final BootcampRepository bootcampRepository;
+    private final EnrollmentReportNotification enrollmentReportNotification;
 
     public EnrollPersonWithBootcampsUseCase(
         PersonRepository personRepository,
-        BootcampRepository bootcampRepository
+        BootcampRepository bootcampRepository,
+        EnrollmentReportNotification enrollmentReportNotification
     ) {
         this.personRepository = personRepository;
         this.bootcampRepository = bootcampRepository;
+        this.enrollmentReportNotification = enrollmentReportNotification;
     }
 
     public Mono<Person> enroll(Person person, List<Long> bootcampIds) {
@@ -36,7 +40,9 @@ public class EnrollPersonWithBootcampsUseCase {
             .flatMap(savedPerson -> validateRules(savedPerson, bootcampIds)
                 .then(Mono.defer(() -> personRepository.enrollPersonWithBootcamps(savedPerson.getId(), bootcampIds)))
                 .thenReturn(savedPerson)
-            );
+            )
+            .doOnSuccess(savedPerson ->
+                enrollmentReportNotification.notifyPersonEnrolled(savedPerson, bootcampIds).subscribe());
     }
 
     private Mono<Person> getOrCreatePerson(Person person) {
