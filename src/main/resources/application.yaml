@@ -1,3 +1,18 @@
+server:
+  port: 8084
+
 spring:
   application:
     name: ms-person
+  r2dbc:
+    url: r2dbc:mysql://localhost:3306/db_person
+    username: root
+    password: password
+  sql:
+    init:
+      mode: always
+external:
+  ms-bootcamp:
+    base-url: http://localhost:8083
+  ms-report:
+    base-url: http://localhost:8085
